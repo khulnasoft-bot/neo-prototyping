@@ -1,0 +1,306 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Setup Project Repository and Tooling",
+        "description": "Initialize a new Git repository for the project. Set up a Node.js 18+ environment using pnpm, configure TypeScript with strict settings, and integrate ESLint and Prettier for consistent code quality.",
+        "details": "Create `package.json` with scripts for `dev`, `build`, and `lint`. Configure `tsconfig.json` for strict type checking. Set up `.eslintrc.js` and `.prettierrc` to enforce coding standards. Create the initial directory structure (e.g., `src/server`, `src/client`), a `README.md`, a `.gitignore`, and an `.env.sample` file for environment variables.",
+        "testStrategy": "Verify that `pnpm install` completes successfully. Run `pnpm lint` and `pnpm build` to ensure the toolchain is configured correctly and there are no initial errors.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "done",
+        "subtasks": []
+      },
+      {
+        "id": 2,
+        "title": "Implement Backend HTTP Server Foundation",
+        "description": "Create a minimal, lightweight Node.js/TypeScript web server using Express. This server will handle API requests for the Next.js frontend.",
+        "status": "done",
+        "dependencies": [],
+        "priority": "high",
+        "details": "Set up a basic Express server configured to run on a port specified by an environment variable (e.g., PORT=3001). Implement a basic CORS policy to allow requests from the frontend's development origin (e.g., http://localhost:3000). This initial setup will form the foundation for future API endpoints.",
+        "testStrategy": "Start the server using the development script (e.g., `pnpm dev`). Check the server logs for a startup message confirming it's running on the correct port and for any errors.",
+        "subtasks": []
+      },
+      {
+        "id": 3,
+        "title": "Create `/runs` API Endpoint with Server-Sent Events (SSE)",
+        "description": "Implement the `POST /runs` backend endpoint. This endpoint will receive the agent configuration from the UI, invoke the Claude Code SDK, and stream the SDK's JSON messages back to the client's 'Agent Output' panel using Server-Sent Events (SSE).",
+        "status": "done",
+        "dependencies": [
+          2
+        ],
+        "priority": "high",
+        "details": "The endpoint will accept a JSON body with agent configuration from the UI's middle panel (e.g., `{ agentName, description, systemPrompt, instructions, userPrompt }`). It must securely read the `ANTHROPIC_API_KEY` from server-side environment variables. \n\nImplementation:\n1. Import the query function: `import { query } from '@anthropic-ai/claude-code'`\n2. Call query() with an object containing:\n   - prompt: userPrompt from request body\n   - abortController: new AbortController() for cancellation\n   - options: {\n       systemPrompt: from request body,\n       appendSystemPrompt: instructions if provided,\n       maxTurns: 1 (for single response)\n     }\n3. The query() function returns an async iterator of messages\n4. Iterate with `for await (const message of query({...}))`\n5. Stream each message as SSE: `data: ${JSON.stringify(message)}\\n\\n`\n6. Message types to handle: \"system\" (init), \"assistant\", \"user\", \"result\" (final)\n7. Close the SSE stream after receiving the \"result\" message",
+        "testStrategy": "Use `curl -N` or a similar tool to send a `POST` request to `/runs` with a valid JSON payload containing `systemPrompt`, `userPrompt`, and `instructions`. Verify that a stream of SSE messages is received, including messages with types like `system` and `assistant`. Confirm the stream closes after the final message with `type: \"result\"` is received. Ensure no secrets (like API keys) are present in the response stream.",
+        "subtasks": []
+      },
+      {
+        "id": 4,
+        "title": "Build Foundational Three-Panel UI Layout",
+        "description": "Create the main three-panel UI layout for the agent workbench using Next.js and shadcn/ui. The layout will consist of a left panel for agent details, a middle panel for configuration, and a right panel for output.",
+        "status": "done",
+        "dependencies": [],
+        "priority": "high",
+        "details": "Use shadcn/ui components to build the static UI structure. The Left Panel ('Agent Details') should be a placeholder for runtime selection, a list of native tools (using `Badge`), and MCP servers. The Middle Panel ('Agent Configuration') should include forms with `Input` for agent name, and `Textarea` for description, system prompt, and instructions. It should also have a user prompt field and a 'Run' `Button`. The Right Panel ('Agent Output') will serve as the display area for agent responses, wrapped in a `ScrollArea`. Use `Card` components to define each panel and `Tabs` where appropriate for organization.",
+        "testStrategy": "Start the Next.js application. Open the application in a browser and confirm the three-panel layout is rendered. Check that the specified shadcn/ui components (Card, Input, Textarea, Button, Badge, ScrollArea) are present in their respective panels. The UI will be static and non-interactive at this stage.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Install react-resizable-panels dependency",
+            "description": "Install the react-resizable-panels package which is required for the three-panel resizable layout",
+            "details": "Run `pnpm add react-resizable-panels` to install the package. This is the same resizable panel system used in the reference implementation and provides smooth, draggable dividers between the three panels.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 4
+          },
+          {
+            "id": 2,
+            "title": "Create main PromptEngineeringLayout component",
+            "description": "Port the main layout component from the reference implementation with ResizablePanelGroup for the three-panel structure",
+            "details": "Create `src/client/components/PromptEngineeringLayout.tsx` based on the reference. Use ResizablePanelGroup with three ResizablePanel components and ResizableHandle dividers. Set default sizes: left panel 20%, middle 35%, right 45%. Include the top header bar with title and MCP Ready status. Strip out animation code and mock data generation - just keep the layout structure.",
+            "status": "done",
+            "dependencies": [
+              "4.1"
+            ],
+            "parentTaskId": 4
+          },
+          {
+            "id": 3,
+            "title": "Build ResourcesPanel component (left panel)",
+            "description": "Create the left panel component showing agent runtime selector, native tools, and MCP servers",
+            "details": "Create `src/client/components/ResourcesPanel.tsx` based on reference. Include: 1) Agent Runtime dropdown selector (GitLab Duo Agent as default), 2) Native Tools section showing 4 tools with checkboxes/toggles and enabled count badge, 3) MCP Servers section showing 3 connected servers (GitLab MCP, Jira MCP, Confluence MCP) with connection status. Use Card, Badge, ScrollArea, and Checkbox components from shadcn/ui.",
+            "status": "done",
+            "dependencies": [
+              "4.2"
+            ],
+            "parentTaskId": 4
+          },
+          {
+            "id": 4,
+            "title": "Build AgentConfigPanel component (middle panel)",
+            "description": "Create the middle panel component with agent configuration forms including name, description, prompts, and run button",
+            "details": "Create `src/client/components/AgentConfigPanel.tsx` based on reference. Include sections: 1) Basic Information with Input for 'Agent Name' and Textarea for 'Description', 2) System Prompt section with large Textarea, 3) Instructions section with Textarea, 4) User Prompt section with Textarea for task input, 5) Run Agent button at bottom with play icon. Use Card, Input, Textarea, Label, and Button components from shadcn/ui. All fields should be static/display-only for MVP.",
+            "status": "done",
+            "dependencies": [
+              "4.2"
+            ],
+            "parentTaskId": 4
+          },
+          {
+            "id": 5,
+            "title": "Build OutputPanel component (right panel)",
+            "description": "Create the right panel component for displaying agent execution output with status indicator and terminal-style display",
+            "details": "Create `src/client/components/OutputPanel.tsx` based on reference. Include: 1) 'Ready to Execute' status badge at top, 2) ScrollArea for output content with terminal-style (monospace font, dark background), 3) Empty state showing 'Ready to Execute' message with instructions, 4) Agent Runner section for execution logs. Use Card, Badge, ScrollArea, and custom styling for terminal appearance. Add placeholder text for now - will be wired to SSE in later task.",
+            "status": "done",
+            "dependencies": [
+              "4.2"
+            ],
+            "parentTaskId": 4
+          },
+          {
+            "id": 6,
+            "title": "Integrate layout in app/page.tsx and test",
+            "description": "Wire up the PromptEngineeringLayout in the main Next.js page and verify all panels render correctly",
+            "details": "Update `app/page.tsx` to import and render the PromptEngineeringLayout component. Ensure proper height (h-screen) and remove any default Next.js boilerplate. Test with `pnpm dev:client` to verify: 1) Three panels display correctly, 2) Panels are resizable with draggable dividers, 3) All shadcn/ui components render properly, 4) Layout is responsive. Fix any TypeScript errors or missing imports.",
+            "status": "done",
+            "dependencies": [
+              "4.3",
+              "4.4",
+              "4.5"
+            ],
+            "parentTaskId": 4
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Build Frontend UI Shell with Next.js and shadcn/ui",
+        "description": "Initialize a new Next.js application and build the basic UI shell using shadcn/ui components. This task replaces the previous static HTML/CSS approach with a modern React framework.",
+        "status": "done",
+        "dependencies": [
+          2
+        ],
+        "priority": "high",
+        "details": "Use `create-next-app` to set up a new Next.js project with TypeScript. Initialize `shadcn/ui` in the project. Create the main page layout using the following `shadcn/ui` components: a `Textarea` for 'System Prompt', a `Textarea` for 'User Prompt', `Button` components for 'Run' and 'Stop', a `Badge` for the status chip (e.g., 'Executing'), and a styled `<pre><code>` block to serve as the terminal-style stream viewer. Arrange these components in a functional layout.",
+        "testStrategy": "Start the Next.js development server. Open the application in a browser (e.g., at `http://localhost:3000`). Verify that the main page renders without errors and that all specified UI components (Textareas, Buttons, Badge, and the code block area) are present and laid out correctly.",
+        "subtasks": []
+      },
+      {
+        "id": 6,
+        "title": "Implement Frontend SSE Client and Data Rendering in React",
+        "description": "Implement the client-side logic in a React component to connect to the `/runs` SSE endpoint. This involves processing incoming server-sent events and rendering the data into the UI.",
+        "status": "done",
+        "dependencies": [
+          3,
+          "4"
+        ],
+        "priority": "high",
+        "details": "Within the main React component, use a `useEffect` hook to manage the `EventSource` connection. When a run is initiated (e.g., by a button click), create a new `EventSource` instance pointing to the backend SSE endpoint. Store incoming messages in the component's state. Render the state as a list of messages in the terminal view. Each message should display its timestamp, type, and a formatted JSON payload. Implement auto-scrolling to keep the latest message in view.",
+        "testStrategy": "With the backend and Next.js frontend running, use the UI to start a run. Confirm that messages from the backend appear in the terminal view in real-time. Verify that the data is correctly parsed and rendered, and that the view auto-scrolls to show the latest message.",
+        "subtasks": []
+      },
+      {
+        "id": 7,
+        "title": "Implement Frontend State Management and UI Controls",
+        "description": "Wire up the UI controls ('Run'/'Stop') and manage the application's visual state (e.g., Initializing, Executing, Completed, Failed).",
+        "details": "On 'Run' click, disable the prompt fields and 'Run' button, show the 'Stop' button, and update the status chip to 'Executing' with an elapsed timer. The 'Stop' button should call `eventSource.close()`, triggering backend cancellation. On stream end (complete, error, or cancel), update the status chip accordingly and re-enable the UI for a new run.",
+        "testStrategy": "Click 'Run' and verify UI elements are disabled/enabled correctly. Click 'Stop' mid-run and confirm the stream terminates and the UI resets. Let a run finish to confirm the 'Completed' state is shown. Verify the elapsed timer works.",
+        "priority": "medium",
+        "dependencies": [
+          4,
+          6
+        ],
+        "status": "done",
+        "subtasks": []
+      },
+      {
+        "id": 8,
+        "title": "Implement Comprehensive Error Handling and UX Polish",
+        "description": "Ensure both client-side and server-side errors are surfaced clearly in the UI. Add minor UX improvements like a 'Copy to Clipboard' button.",
+        "details": "On the backend, wrap SDK calls in `try...catch` and send a custom SSE `error` event on failure. On the frontend, add an `EventSource.onerror` listener to catch connection issues or custom error events, displaying the error message in the UI and setting the status to 'Failed'. Implement a 'Copy' button that copies the entire content of the terminal view to the clipboard.",
+        "testStrategy": "Test with an invalid `ANTHROPIC_API_KEY` to trigger a backend error and verify it's shown in the UI. Stop the server mid-stream to test the client's network error handling. Verify the 'Copy' button works.",
+        "priority": "medium",
+        "dependencies": [
+          7
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Add backend API key validation and error handling",
+            "description": "Check for ANTHROPIC_API_KEY existence and handle missing API key errors",
+            "details": "In src/server/index.ts, add validation to check if ANTHROPIC_API_KEY environment variable exists before spawning Claude CLI. If missing, send a clear SSE error event with message about missing API key. Wrap the spawn call in proper try-catch to handle other initialization errors.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 2,
+            "title": "Implement SSE error events for backend failures",
+            "description": "Send custom SSE error events when Claude CLI fails or encounters errors",
+            "details": "Enhance the error handling in src/server/index.ts to send properly formatted SSE error events. Handle different error scenarios: CLI spawn failures, non-zero exit codes, stderr output that indicates errors. Ensure error messages are clear and actionable for the frontend to display.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 3,
+            "title": "Add frontend network error handling",
+            "description": "Handle fetch failures and stream errors in the frontend",
+            "details": "In components/prompt-engineering-layout.tsx, add proper error handling for network failures when fetching from the backend. Handle reader stream errors gracefully. Add connection timeout detection. Ensure all errors update the executionStatus to 'failed' and display clear error messages in the output panel.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 4,
+            "title": "Implement Copy to Clipboard button",
+            "description": "Add a Copy button to copy terminal output to clipboard",
+            "details": "In components/output-panel.tsx, add a Copy button in the header next to the view mode toggle. Use the Copy icon from lucide-react. Implement copy functionality that works for both formatted and raw views. For formatted view, copy the cleaned text from messages. For raw view, copy the JSON. Show a brief toast or feedback when copy succeeds.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 5,
+            "title": "Test error handling scenarios",
+            "description": "Test all error handling paths with invalid API key and network failures",
+            "details": "Test with an invalid ANTHROPIC_API_KEY by temporarily modifying .env to trigger backend errors. Verify error messages appear in the UI with 'Failed' status. Stop the server mid-stream to test network error handling. Verify the Copy button works for both formatted and raw output views.",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Add Optional LangSmith Tracing Instrumentation",
+        "description": "Integrate optional LangSmith tracing for agent runs, activated only when LangSmith environment variables are configured.",
+        "status": "pending",
+        "dependencies": [
+          3
+        ],
+        "priority": "low",
+        "details": "In the `POST /runs` handler, check for the presence of `LANGCHAIN_API_KEY` in the environment variables. If it exists, wrap the Claude CLI `spawn()` process execution with appropriate LangSmith tracing or run-logging functions to capture the execution trace. The tracing should instrument the Node.js `spawn` call and the subsequent SSE stream processing, not an SDK call.",
+        "testStrategy": "Run the service with LangSmith environment variables set and verify that traces appear in the LangSmith dashboard. Run the service without them and confirm that the application functions normally with no errors or attempts to connect to LangSmith.",
+        "subtasks": []
+      },
+      {
+        "id": 10,
+        "title": "Finalize Documentation and Create Demo",
+        "description": "Create a comprehensive `README.md` for project setup and usage, and produce a short demo video or GIF showcasing the final application meeting all acceptance criteria.",
+        "details": "The `README.md` must include sections for Prerequisites, Installation (`pnpm install`), Configuration (how to use `.env.sample`), and Running the Application (`pnpm dev`). The demo should clearly show: entering prompts, clicking 'Run', the live JSON stream, a successful completion, and use of the 'Stop' button.",
+        "testStrategy": "Ask a team member to follow the `README.md` on a fresh checkout to ensure it's clear and complete. Review the demo GIF/video to confirm it accurately represents the project's functionality and meets the PRD's success criteria.",
+        "priority": "medium",
+        "dependencies": [
+          8,
+          9
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 11,
+        "title": "Add Typing Indicator Animation During Agent Processing",
+        "description": "Implement a visual typing indicator in the UI that displays while the application is waiting for the initial response from the Claude agent, enhancing user feedback during processing.",
+        "details": "Create a new React component, for example `TypingIndicator.tsx`, that renders a CSS-based 'three-dot' loading animation. This component will be conditionally rendered within the main UI, likely just above or inside the terminal output area. Its visibility will be tied to the application's state, managed by the logic from Task 7. A new state variable, e.g., `isAwaitingFirstResponse`, should be introduced. This state will be set to `true` when a run is initiated ('Executing' state) and set to `false` as soon as the first message event is received from the Server-Sent Events stream. The typing indicator should only be visible when the application status is 'Executing' AND `isAwaitingFirstResponse` is `true`. This ensures the indicator is hidden once the live JSON stream begins, providing a seamless transition from 'waiting' to 'receiving data'.",
+        "testStrategy": "1. Start a new run by clicking the 'Run' button. Verify that the typing indicator animation appears immediately. 2. Confirm that once the first message from the agent is rendered in the terminal view, the typing indicator disappears. 3. Trigger a run that results in an immediate backend error (e.g., using an invalid API key). Verify the indicator appears briefly and then disappears when the 'Failed' status is shown. 4. Start a run and click the 'Stop' button before the first message arrives. Verify the typing indicator disappears and the UI resets correctly.",
+        "status": "pending",
+        "dependencies": [
+          7
+        ],
+        "priority": "low",
+        "subtasks": []
+      },
+      {
+        "id": 12,
+        "title": "Display Execution Metadata (Tokens, Duration, Cost)",
+        "description": "Create a new UI component to display key metadata about a completed agent run, including total tokens used, total execution duration, and an estimated cost.",
+        "details": "A new SSE event of type `usage` will be sent from the backend upon successful completion of a run, containing `{ \"input_tokens\": number, \"output_tokens\": number }`. The frontend SSE client (from Task 6) must be updated to listen for this event and store the data in the application state. A new React component, `ExecutionSummary.tsx`, will be created. This component will be conditionally rendered when the application state (from Task 7) is 'Completed'. It will display: 1. Total Duration: Sourced from the elapsed timer managed in Task 7. 2. Token Usage: Displaying the input and output tokens from the `usage` event. 3. Estimated Cost: Calculated on the client-side by multiplying the token counts by a hardcoded cost-per-token rate for the assumed model. The formula will be `cost = (input_tokens / 1_000_000 * INPUT_COST_PER_MILLION) + (output_tokens / 1_000_000 * OUTPUT_COST_PER_MILLION)`.",
+        "testStrategy": "1. After a successful run completes, verify that the 'Execution Summary' component appears in the UI. 2. Confirm the 'Total Duration' displayed matches the final value of the elapsed timer. 3. Check that the 'Token Usage' correctly shows the input and output token counts sent from the backend. 4. Manually calculate the expected cost based on the displayed token counts and verify it matches the 'Estimated Cost' in the UI. 5. Trigger a run and click the 'Stop' button; confirm the summary component does not appear. 6. Trigger a run that fails (e.g., with an invalid API key); confirm the summary component does not appear.",
+        "status": "pending",
+        "dependencies": [
+          7,
+          8
+        ],
+        "priority": "low",
+        "subtasks": []
+      },
+      {
+        "id": 13,
+        "title": "Enhance Error Handling for Timeouts and Missing API Keys",
+        "description": "Refine the backend error handling to provide specific, user-friendly error messages for API call timeouts and for when the required `ANTHROPIC_API_KEY` is not configured.",
+        "details": "This task improves upon the generic error handling established in Task 8. The backend `/runs` endpoint will be updated to proactively check for common configuration and runtime issues.\n\n1.  **API Key Validation:** In the `POST /runs` handler (from Task 3), before invoking the Claude SDK, add a check to verify that `process.env.ANTHROPIC_API_KEY` exists and is not an empty string. If the key is missing, do not proceed. Instead, immediately send a single SSE event of type `error` with a clear, actionable message (e.g., 'Server-side ANTHROPIC_API_KEY is not configured.') and then close the connection.\n\n2.  **Request Timeout Implementation:** Implement a timeout for the call to the Claude SDK. Use an `AbortController` and `setTimeout`. Set a reasonable timeout duration (e.g., 60 seconds). Pass the `controller.signal` to the SDK's `query` function. If the `setTimeout` fires, it should call `controller.abort()`. The existing `try...catch` block should be updated to specifically catch the `AbortError` and send an SSE `error` event with a specific message like 'Request to Claude API timed out.'\n\nNo frontend changes are anticipated, as the error display component from Task 8 should correctly render these new, more specific error messages.",
+        "testStrategy": "1.  **API Key Missing Test:** Stop the server, comment out the `ANTHROPIC_API_KEY` in the `.env` file, and restart the server. Attempt to start a run from the UI. Verify that the UI displays a specific error message about the missing API key and the run status becomes 'Failed'.\n2.  **Timeout Test:** Temporarily modify the timeout duration in the backend code to a very short value (e.g., 10ms). Start a run from the UI. Verify that the run fails and the UI displays a specific error message indicating that the request timed out. Remember to revert the timeout value after testing.",
+        "status": "done",
+        "dependencies": [
+          3,
+          8
+        ],
+        "priority": "medium",
+        "subtasks": []
+      },
+      {
+        "id": 14,
+        "title": "Add Real-Time Progress Indicators for Elapsed Time and Token Usage",
+        "description": "Implement UI components to display a continuously updating elapsed time timer and a real-time token counter during an active agent run.",
+        "details": "This task involves both backend and frontend modifications to provide users with live feedback during an agent's execution. \n\n**Backend Modifications (extends Task 3):**\n1.  The `/runs` endpoint handler must be updated to parse token usage information from the incremental messages streamed by the Claude Code SDK.\n2.  A running total of input and output tokens should be maintained on the server for the duration of the request.\n3.  A new Server-Sent Event (SSE) of type `progress` must be emitted periodically during the run. This event will carry the cumulative token counts, e.g., `data: { \"input_tokens\": 120, \"output_tokens\": 450 }`.\n\n**Frontend Modifications (extends Task 6):**\n1.  Create a new React component, `ProgressIndicator.tsx`, to be displayed in a status bar area.\n2.  This component will be conditionally rendered only when the application state (from Task 7) is 'Executing'.\n3.  **Elapsed Timer:** Implement a timer within the component using `useEffect` and `setInterval`. The timer should start when a run is initiated and stop when the run enters a terminal state ('Completed', 'Failed', 'Stopped').\n4.  **Token Counter:** The frontend SSE client (from Task 6) must be updated to listen for the new `progress` event. The token data from this event should be stored in the application's state and displayed by the `ProgressIndicator.tsx` component.",
+        "testStrategy": "1. **Timer Verification:** Start a new run and verify that an elapsed time timer appears and begins counting up from 00:00. After the run completes, confirm the timer stops and its final value is consistent with the 'Total Duration' in the final summary (from Task 12). Start another run and use the 'Stop' button; verify the timer halts immediately.\n2. **Token Counter Verification:** Start a run and confirm the token counter appears, starting at or near zero. Observe that the token counts increase as the agent generates its response. After completion, compare the final count in the progress indicator with the total tokens displayed in the `ExecutionSummary` component (from Task 12) to ensure they match.\n3. **UI State Verification:** Confirm that the `ProgressIndicator` component is only visible while a run is in the 'Executing' state. It must not be present before a run starts or after it has finished.",
+        "status": "pending",
+        "dependencies": [
+          3,
+          6
+        ],
+        "priority": "low",
+        "subtasks": []
+      }
+    ],
+    "metadata": {
+      "created": "2025-08-31T23:37:27.891Z",
+      "updated": "2025-09-01T17:20:53.523Z",
+      "description": "Tasks for master context"
+    }
+  }
+}

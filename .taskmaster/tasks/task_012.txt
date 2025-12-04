@@ -1,0 +1,11 @@
+# Task ID: 12
+# Title: Display Execution Metadata (Tokens, Duration, Cost)
+# Status: pending
+# Dependencies: 7, 8
+# Priority: low
+# Description: Create a new UI component to display key metadata about a completed agent run, including total tokens used, total execution duration, and an estimated cost.
+# Details:
+A new SSE event of type `usage` will be sent from the backend upon successful completion of a run, containing `{ "input_tokens": number, "output_tokens": number }`. The frontend SSE client (from Task 6) must be updated to listen for this event and store the data in the application state. A new React component, `ExecutionSummary.tsx`, will be created. This component will be conditionally rendered when the application state (from Task 7) is 'Completed'. It will display: 1. Total Duration: Sourced from the elapsed timer managed in Task 7. 2. Token Usage: Displaying the input and output tokens from the `usage` event. 3. Estimated Cost: Calculated on the client-side by multiplying the token counts by a hardcoded cost-per-token rate for the assumed model. The formula will be `cost = (input_tokens / 1_000_000 * INPUT_COST_PER_MILLION) + (output_tokens / 1_000_000 * OUTPUT_COST_PER_MILLION)`.
+
+# Test Strategy:
+1. After a successful run completes, verify that the 'Execution Summary' component appears in the UI. 2. Confirm the 'Total Duration' displayed matches the final value of the elapsed timer. 3. Check that the 'Token Usage' correctly shows the input and output token counts sent from the backend. 4. Manually calculate the expected cost based on the displayed token counts and verify it matches the 'Estimated Cost' in the UI. 5. Trigger a run and click the 'Stop' button; confirm the summary component does not appear. 6. Trigger a run that fails (e.g., with an invalid API key); confirm the summary component does not appear.

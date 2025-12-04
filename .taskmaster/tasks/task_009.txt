@@ -1,0 +1,11 @@
+# Task ID: 9
+# Title: Add Optional LangSmith Tracing Instrumentation
+# Status: pending
+# Dependencies: 3
+# Priority: low
+# Description: Integrate optional LangSmith tracing for agent runs, activated only when LangSmith environment variables are configured.
+# Details:
+In the `POST /runs` handler, check for the presence of `LANGCHAIN_API_KEY` in the environment variables. If it exists, wrap the Claude CLI `spawn()` process execution with appropriate LangSmith tracing or run-logging functions to capture the execution trace. The tracing should instrument the Node.js `spawn` call and the subsequent SSE stream processing, not an SDK call.
+
+# Test Strategy:
+Run the service with LangSmith environment variables set and verify that traces appear in the LangSmith dashboard. Run the service without them and confirm that the application functions normally with no errors or attempts to connect to LangSmith.

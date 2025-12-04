@@ -1,0 +1,11 @@
+# Task ID: 5
+# Title: Build Frontend UI Shell with Next.js and shadcn/ui
+# Status: done
+# Dependencies: 2
+# Priority: high
+# Description: Initialize a new Next.js application and build the basic UI shell using shadcn/ui components. This task replaces the previous static HTML/CSS approach with a modern React framework.
+# Details:
+Use `create-next-app` to set up a new Next.js project with TypeScript. Initialize `shadcn/ui` in the project. Create the main page layout using the following `shadcn/ui` components: a `Textarea` for 'System Prompt', a `Textarea` for 'User Prompt', `Button` components for 'Run' and 'Stop', a `Badge` for the status chip (e.g., 'Executing'), and a styled `<pre><code>` block to serve as the terminal-style stream viewer. Arrange these components in a functional layout.
+
+# Test Strategy:
+Start the Next.js development server. Open the application in a browser (e.g., at `http://localhost:3000`). Verify that the main page renders without errors and that all specified UI components (Textareas, Buttons, Badge, and the code block area) are present and laid out correctly.

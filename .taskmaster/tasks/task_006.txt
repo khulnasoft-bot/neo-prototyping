@@ -1,0 +1,11 @@
+# Task ID: 6
+# Title: Implement Frontend SSE Client and Data Rendering in React
+# Status: done
+# Dependencies: 3, 4
+# Priority: high
+# Description: Implement the client-side logic in a React component to connect to the `/runs` SSE endpoint. This involves processing incoming server-sent events and rendering the data into the UI.
+# Details:
+Within the main React component, use a `useEffect` hook to manage the `EventSource` connection. When a run is initiated (e.g., by a button click), create a new `EventSource` instance pointing to the backend SSE endpoint. Store incoming messages in the component's state. Render the state as a list of messages in the terminal view. Each message should display its timestamp, type, and a formatted JSON payload. Implement auto-scrolling to keep the latest message in view.
+
+# Test Strategy:
+With the backend and Next.js frontend running, use the UI to start a run. Confirm that messages from the backend appear in the terminal view in real-time. Verify that the data is correctly parsed and rendered, and that the view auto-scrolls to show the latest message.

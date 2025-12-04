@@ -1,0 +1,11 @@
+# Task ID: 1
+# Title: Setup Project Repository and Tooling
+# Status: done
+# Dependencies: None
+# Priority: high
+# Description: Initialize a new Git repository for the project. Set up a Node.js 18+ environment using pnpm, configure TypeScript with strict settings, and integrate ESLint and Prettier for consistent code quality.
+# Details:
+Create `package.json` with scripts for `dev`, `build`, and `lint`. Configure `tsconfig.json` for strict type checking. Set up `.eslintrc.js` and `.prettierrc` to enforce coding standards. Create the initial directory structure (e.g., `src/server`, `src/client`), a `README.md`, a `.gitignore`, and an `.env.sample` file for environment variables.
+
+# Test Strategy:
+Verify that `pnpm install` completes successfully. Run `pnpm lint` and `pnpm build` to ensure the toolchain is configured correctly and there are no initial errors.

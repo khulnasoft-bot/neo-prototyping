@@ -1,0 +1,24 @@
+# Task ID: 14
+# Title: Add Real-Time Progress Indicators for Elapsed Time and Token Usage
+# Status: pending
+# Dependencies: 3, 6
+# Priority: low
+# Description: Implement UI components to display a continuously updating elapsed time timer and a real-time token counter during an active agent run.
+# Details:
+This task involves both backend and frontend modifications to provide users with live feedback during an agent's execution. 
+
+**Backend Modifications (extends Task 3):**
+1.  The `/runs` endpoint handler must be updated to parse token usage information from the incremental messages streamed by the Claude Code SDK.
+2.  A running total of input and output tokens should be maintained on the server for the duration of the request.
+3.  A new Server-Sent Event (SSE) of type `progress` must be emitted periodically during the run. This event will carry the cumulative token counts, e.g., `data: { "input_tokens": 120, "output_tokens": 450 }`.
+
+**Frontend Modifications (extends Task 6):**
+1.  Create a new React component, `ProgressIndicator.tsx`, to be displayed in a status bar area.
+2.  This component will be conditionally rendered only when the application state (from Task 7) is 'Executing'.
+3.  **Elapsed Timer:** Implement a timer within the component using `useEffect` and `setInterval`. The timer should start when a run is initiated and stop when the run enters a terminal state ('Completed', 'Failed', 'Stopped').
+4.  **Token Counter:** The frontend SSE client (from Task 6) must be updated to listen for the new `progress` event. The token data from this event should be stored in the application's state and displayed by the `ProgressIndicator.tsx` component.
+
+# Test Strategy:
+1. **Timer Verification:** Start a new run and verify that an elapsed time timer appears and begins counting up from 00:00. After the run completes, confirm the timer stops and its final value is consistent with the 'Total Duration' in the final summary (from Task 12). Start another run and use the 'Stop' button; verify the timer halts immediately.
+2. **Token Counter Verification:** Start a run and confirm the token counter appears, starting at or near zero. Observe that the token counts increase as the agent generates its response. After completion, compare the final count in the progress indicator with the total tokens displayed in the `ExecutionSummary` component (from Task 12) to ensure they match.
+3. **UI State Verification:** Confirm that the `ProgressIndicator` component is only visible while a run is in the 'Executing' state. It must not be present before a run starts or after it has finished.

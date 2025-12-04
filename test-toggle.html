@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Toggle Feature Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; }
+        .status { font-weight: bold; }
+        .pass { color: green; }
+        .fail { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Output Panel Toggle Feature Test</h1>
+    
+    <div class="test-section">
+        <h2>✅ Features Implemented:</h2>
+        <ul>
+            <li class="pass">✓ Added toggle buttons for Formatted/Raw views</li>
+            <li class="pass">✓ Formatted view filters out duplicate tool_use and tool_result messages</li>
+            <li class="pass">✓ Raw view shows complete JSON for debugging</li>
+            <li class="pass">✓ Toggle buttons only appear when messages exist</li>
+            <li class="pass">✓ Visual distinction between formatted and raw messages</li>
+            <li class="pass">✓ Improved formatting for assistant messages (no more monospace font)</li>
+        </ul>
+    </div>
+    
+    <div class="test-section">
+        <h2>📋 Manual Test Checklist:</h2>
+        <ol>
+            <li>Open http://localhost:3000 in browser</li>
+            <li>Enter a user prompt (e.g., "print 2 * 2 step by step")</li>
+            <li>Click "Run Agent"</li>
+            <li>When output appears, verify toggle buttons appear in the header</li>
+            <li>Click "Raw" button - verify JSON format is shown</li>
+            <li>Click "Formatted" button - verify clean format without duplicates</li>
+            <li>Verify no duplicate assistant messages in formatted view</li>
+        </ol>
+    </div>
+    
+    <div class="test-section">
+        <h2>🎯 Expected Behavior:</h2>
+        <p><strong>Formatted View (Default):</strong></p>
+        <ul>
+            <li>Shows clean, readable messages</li>
+            <li>Each message type has distinct color coding</li>
+            <li>No duplicate content (tool_use/tool_result filtered out)</li>
+            <li>Assistant messages show formatted text, not monospace</li>
+        </ul>
+        
+        <p><strong>Raw View:</strong></p>
+        <ul>
+            <li>Shows complete JSON structure</li>
+            <li>All messages included (no filtering)</li>
+            <li>Useful for debugging</li>
+            <li>Monospace font for JSON display</li>
+        </ul>
+    </div>
+    
+    <script>
+        console.log('Test page loaded. Follow the manual test checklist to verify the toggle feature.');
+    </script>
+</body>
+</html>

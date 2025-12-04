@@ -1,0 +1,27 @@
+# Task ID: 3
+# Title: Create `/runs` API Endpoint with Server-Sent Events (SSE)
+# Status: done
+# Dependencies: 2
+# Priority: high
+# Description: Implement the `POST /runs` backend endpoint. This endpoint will receive the agent configuration from the UI, invoke the Claude Code SDK, and stream the SDK's JSON messages back to the client's 'Agent Output' panel using Server-Sent Events (SSE).
+# Details:
+The endpoint will accept a JSON body with agent configuration from the UI's middle panel (e.g., `{ agentName, description, systemPrompt, instructions, userPrompt }`). It must securely read the `ANTHROPIC_API_KEY` from server-side environment variables. 
+
+Implementation:
+1. Import the query function: `import { query } from '@anthropic-ai/claude-code'`
+2. Call query() with an object containing:
+   - prompt: userPrompt from request body
+   - abortController: new AbortController() for cancellation
+   - options: {
+       systemPrompt: from request body,
+       appendSystemPrompt: instructions if provided,
+       maxTurns: 1 (for single response)
+     }
+3. The query() function returns an async iterator of messages
+4. Iterate with `for await (const message of query({...}))`
+5. Stream each message as SSE: `data: ${JSON.stringify(message)}\n\n`
+6. Message types to handle: "system" (init), "assistant", "user", "result" (final)
+7. Close the SSE stream after receiving the "result" message
+
+# Test Strategy:
+Use `curl -N` or a similar tool to send a `POST` request to `/runs` with a valid JSON payload containing `systemPrompt`, `userPrompt`, and `instructions`. Verify that a stream of SSE messages is received, including messages with types like `system` and `assistant`. Confirm the stream closes after the final message with `type: "result"` is received. Ensure no secrets (like API keys) are present in the response stream.

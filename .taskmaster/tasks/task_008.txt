@@ -1,0 +1,43 @@
+# Task ID: 8
+# Title: Implement Comprehensive Error Handling and UX Polish
+# Status: in-progress
+# Dependencies: 7
+# Priority: medium
+# Description: Ensure both client-side and server-side errors are surfaced clearly in the UI. Add minor UX improvements like a 'Copy to Clipboard' button.
+# Details:
+On the backend, wrap SDK calls in `try...catch` and send a custom SSE `error` event on failure. On the frontend, add an `EventSource.onerror` listener to catch connection issues or custom error events, displaying the error message in the UI and setting the status to 'Failed'. Implement a 'Copy' button that copies the entire content of the terminal view to the clipboard.
+
+# Test Strategy:
+Test with an invalid `ANTHROPIC_API_KEY` to trigger a backend error and verify it's shown in the UI. Stop the server mid-stream to test the client's network error handling. Verify the 'Copy' button works.
+
+# Subtasks:
+## 1. Add backend API key validation and error handling [pending]
+### Dependencies: None
+### Description: Check for ANTHROPIC_API_KEY existence and handle missing API key errors
+### Details:
+In src/server/index.ts, add validation to check if ANTHROPIC_API_KEY environment variable exists before spawning Claude CLI. If missing, send a clear SSE error event with message about missing API key. Wrap the spawn call in proper try-catch to handle other initialization errors.
+
+## 2. Implement SSE error events for backend failures [pending]
+### Dependencies: None
+### Description: Send custom SSE error events when Claude CLI fails or encounters errors
+### Details:
+Enhance the error handling in src/server/index.ts to send properly formatted SSE error events. Handle different error scenarios: CLI spawn failures, non-zero exit codes, stderr output that indicates errors. Ensure error messages are clear and actionable for the frontend to display.
+
+## 3. Add frontend network error handling [pending]
+### Dependencies: None
+### Description: Handle fetch failures and stream errors in the frontend
+### Details:
+In components/prompt-engineering-layout.tsx, add proper error handling for network failures when fetching from the backend. Handle reader stream errors gracefully. Add connection timeout detection. Ensure all errors update the executionStatus to 'failed' and display clear error messages in the output panel.
+
+## 4. Implement Copy to Clipboard button [pending]
+### Dependencies: None
+### Description: Add a Copy button to copy terminal output to clipboard
+### Details:
+In components/output-panel.tsx, add a Copy button in the header next to the view mode toggle. Use the Copy icon from lucide-react. Implement copy functionality that works for both formatted and raw views. For formatted view, copy the cleaned text from messages. For raw view, copy the JSON. Show a brief toast or feedback when copy succeeds.
+
+## 5. Test error handling scenarios [pending]
+### Dependencies: None
+### Description: Test all error handling paths with invalid API key and network failures
+### Details:
+Test with an invalid ANTHROPIC_API_KEY by temporarily modifying .env to trigger backend errors. Verify error messages appear in the UI with 'Failed' status. Stop the server mid-stream to test network error handling. Verify the Copy button works for both formatted and raw output views.
+

@@ -1,0 +1,11 @@
+# Task ID: 11
+# Title: Add Typing Indicator Animation During Agent Processing
+# Status: pending
+# Dependencies: 7
+# Priority: low
+# Description: Implement a visual typing indicator in the UI that displays while the application is waiting for the initial response from the Claude agent, enhancing user feedback during processing.
+# Details:
+Create a new React component, for example `TypingIndicator.tsx`, that renders a CSS-based 'three-dot' loading animation. This component will be conditionally rendered within the main UI, likely just above or inside the terminal output area. Its visibility will be tied to the application's state, managed by the logic from Task 7. A new state variable, e.g., `isAwaitingFirstResponse`, should be introduced. This state will be set to `true` when a run is initiated ('Executing' state) and set to `false` as soon as the first message event is received from the Server-Sent Events stream. The typing indicator should only be visible when the application status is 'Executing' AND `isAwaitingFirstResponse` is `true`. This ensures the indicator is hidden once the live JSON stream begins, providing a seamless transition from 'waiting' to 'receiving data'.
+
+# Test Strategy:
+1. Start a new run by clicking the 'Run' button. Verify that the typing indicator animation appears immediately. 2. Confirm that once the first message from the agent is rendered in the terminal view, the typing indicator disappears. 3. Trigger a run that results in an immediate backend error (e.g., using an invalid API key). Verify the indicator appears briefly and then disappears when the 'Failed' status is shown. 4. Start a run and click the 'Stop' button before the first message arrives. Verify the typing indicator disappears and the UI resets correctly.

@@ -1,0 +1,58 @@
+# Duo Agent Sandbox Prototype — Phase 1 PRD
+
+## Problem and objective
+
+We need a lightweight interface that lets non-technical GitLab PMs run a Claude Code agent locally and observe what it is doing. The minimum viable outcome is a single-page UI with a System Prompt field, a User Prompt field, and a Run button that streams the Claude Code TypeScript SDK’s JSON messages in a terminal-style pane. This is for internal enablement with a handful of PMs and should run on a developer laptop.
+
+Scope (Phase 1 — MVP)
+
+This phase delivers a local Node/TypeScript service that invokes the SDK’s query(...) and forwards its async-iterator of messages to the browser, plus a basic UI that captures the two prompts and renders the live message stream. A formatted “agent output” box is nice-to-have, not required for acceptance.
+
+Users and context
+
+Primary users are GitLab PMs who don’t code daily but understand prompts, models, and high-level concepts like tools and MCP. They want the raw stream to reason about agent behavior before we expose tool and MCP controls in later phases.
+
+Assumptions and constraints
+
+The runtime is local (macOS or Linux) on Node.js 18+. Credentials are provided via environment variables and never exposed in client code. We use the official @anthropic-ai/claude-code TypeScript SDK. No MCP servers or mutating tools are exposed in the UI during Phase 1; the agent operates with a conservative configuration.
+
+Success criteria (acceptance)
+
+A single command starts the local service and web UI. Entering a system prompt and a user prompt and pressing Run produces an ordered, live stream of JSON messages that ends with a distinct result frame containing result text and any available duration/cost metadata. A Stop control cancels the run cleanly. Errors are surfaced clearly and a fresh run can be started without restarting. No secrets are sent to the browser.
+
+Functional requirements
+
+The backend exposes POST /runs that accepts { systemPrompt, userPrompt, options } and begins a Claude Code query(...) call. Each yielded message is forwarded to the client using Server-Sent Events; the stream closes on result or cancellation.
+The UI has System Prompt and User Prompt fields, Run/Stop controls, a terminal-style stream that prints message type, timestamp, and compact JSON, and a small status chip (Initializing → Executing → Completed/Failed) with elapsed time.
+Defaults are safe: allowedTools is empty or read-only only and permissionMode remains default. Model can be hardcoded for MVP. No persistence beyond transient logs; optionally provide Copy stream to clipboard.
+
+Non-functional requirements
+
+Startup is under two seconds. Streamed events render within ~150 ms of arrival. A 10-minute run does not leak memory. The stack is TypeScript with strict types and linting. The UI uses a minimal web stack to keep footprint small.
+
+Technical approach
+
+Claude Code SDK: Use the TypeScript SDK; query(...) returns an async iterator of typed messages. The backend iterates and writes each message as SSE. When message.type === "result", end the stream. Provide an AbortController to support cancellation.
+Message model: Render assistant, tool_use, tool_result, system/init, any permission prompts, and the final result. Show the final result text and, when present, duration_ms and total_cost_usd.
+Frontend: Use EventSource to consume SSE, append rows to the terminal view, and auto-scroll unless the user has scrolled up. Surface network or parsing errors.
+Security: Keep ANTHROPIC_API_KEY server-side only; never expose secrets to the browser. Localhost-only CORS.
+Optional instrumentation: If a LangSmith key is present, emit traces for later debugging.
+
+Deliverables
+
+A runnable repo with a README for local setup, a minimal Node/TS server that bridges SDK messages to SSE, a one-page UI, an .env.sample, and a short demo (GIF or video) showing the streaming JSON output.
+
+Out of scope (Phase 1)
+
+No MCP configuration UI, no tool-allowlist UI, no preset save/load, no multi-agent orchestration, and no cloud deployment or GitLab CI integration.
+
+Milestones
+
+M1 (this PRD): Local MVP with prompt fields, Run/Stop, SSE streaming of SDK messages, and a terminal-style viewer.
+M1.1 (optional): A read-only “Agent Output” box that renders the latest result as Markdown.
+M2 (later): Tool toggles, basic MCP on/off, and preset save/load.
+M3 (later): Orchestration via LangGraph with two coordinated agents.
+
+Appendix: environment and setup
+
+Node.js 18+, pnpm or npm, and a server .env with ANTHROPIC_API_KEY. Typical flow: pnpm install, pnpm dev, open http://localhost:3000.

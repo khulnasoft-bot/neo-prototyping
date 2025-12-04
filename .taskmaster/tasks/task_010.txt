@@ -1,0 +1,11 @@
+# Task ID: 10
+# Title: Finalize Documentation and Create Demo
+# Status: pending
+# Dependencies: 8, 9
+# Priority: medium
+# Description: Create a comprehensive `README.md` for project setup and usage, and produce a short demo video or GIF showcasing the final application meeting all acceptance criteria.
+# Details:
+The `README.md` must include sections for Prerequisites, Installation (`pnpm install`), Configuration (how to use `.env.sample`), and Running the Application (`pnpm dev`). The demo should clearly show: entering prompts, clicking 'Run', the live JSON stream, a successful completion, and use of the 'Stop' button.
+
+# Test Strategy:
+Ask a team member to follow the `README.md` on a fresh checkout to ensure it's clear and complete. Review the demo GIF/video to confirm it accurately represents the project's functionality and meets the PRD's success criteria.

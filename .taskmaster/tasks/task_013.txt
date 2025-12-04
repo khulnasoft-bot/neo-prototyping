@@ -1,0 +1,18 @@
+# Task ID: 13
+# Title: Enhance Error Handling for Timeouts and Missing API Keys
+# Status: pending
+# Dependencies: 3, 8
+# Priority: medium
+# Description: Refine the backend error handling to provide specific, user-friendly error messages for API call timeouts and for when the required `ANTHROPIC_API_KEY` is not configured.
+# Details:
+This task improves upon the generic error handling established in Task 8. The backend `/runs` endpoint will be updated to proactively check for common configuration and runtime issues.
+
+1.  **API Key Validation:** In the `POST /runs` handler (from Task 3), before invoking the Claude SDK, add a check to verify that `process.env.ANTHROPIC_API_KEY` exists and is not an empty string. If the key is missing, do not proceed. Instead, immediately send a single SSE event of type `error` with a clear, actionable message (e.g., 'Server-side ANTHROPIC_API_KEY is not configured.') and then close the connection.
+
+2.  **Request Timeout Implementation:** Implement a timeout for the call to the Claude SDK. Use an `AbortController` and `setTimeout`. Set a reasonable timeout duration (e.g., 60 seconds). Pass the `controller.signal` to the SDK's `query` function. If the `setTimeout` fires, it should call `controller.abort()`. The existing `try...catch` block should be updated to specifically catch the `AbortError` and send an SSE `error` event with a specific message like 'Request to Claude API timed out.'
+
+No frontend changes are anticipated, as the error display component from Task 8 should correctly render these new, more specific error messages.
+
+# Test Strategy:
+1.  **API Key Missing Test:** Stop the server, comment out the `ANTHROPIC_API_KEY` in the `.env` file, and restart the server. Attempt to start a run from the UI. Verify that the UI displays a specific error message about the missing API key and the run status becomes 'Failed'.
+2.  **Timeout Test:** Temporarily modify the timeout duration in the backend code to a very short value (e.g., 10ms). Start a run from the UI. Verify that the run fails and the UI displays a specific error message indicating that the request timed out. Remember to revert the timeout value after testing.

@@ -1,0 +1,11 @@
+# Task ID: 7
+# Title: Implement Frontend State Management and UI Controls
+# Status: done
+# Dependencies: 4, 6
+# Priority: medium
+# Description: Wire up the UI controls ('Run'/'Stop') and manage the application's visual state (e.g., Initializing, Executing, Completed, Failed).
+# Details:
+On 'Run' click, disable the prompt fields and 'Run' button, show the 'Stop' button, and update the status chip to 'Executing' with an elapsed timer. The 'Stop' button should call `eventSource.close()`, triggering backend cancellation. On stream end (complete, error, or cancel), update the status chip accordingly and re-enable the UI for a new run.
+
+# Test Strategy:
+Click 'Run' and verify UI elements are disabled/enabled correctly. Click 'Stop' mid-run and confirm the stream terminates and the UI resets. Let a run finish to confirm the 'Completed' state is shown. Verify the elapsed timer works.

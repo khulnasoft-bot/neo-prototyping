@@ -1,0 +1,49 @@
+# Task ID: 4
+# Title: Build Foundational Three-Panel UI Layout
+# Status: done
+# Dependencies: None
+# Priority: high
+# Description: Create the main three-panel UI layout for the agent workbench using Next.js and shadcn/ui. The layout will consist of a left panel for agent details, a middle panel for configuration, and a right panel for output.
+# Details:
+Use shadcn/ui components to build the static UI structure. The Left Panel ('Agent Details') should be a placeholder for runtime selection, a list of native tools (using `Badge`), and MCP servers. The Middle Panel ('Agent Configuration') should include forms with `Input` for agent name, and `Textarea` for description, system prompt, and instructions. It should also have a user prompt field and a 'Run' `Button`. The Right Panel ('Agent Output') will serve as the display area for agent responses, wrapped in a `ScrollArea`. Use `Card` components to define each panel and `Tabs` where appropriate for organization.
+
+# Test Strategy:
+Start the Next.js application. Open the application in a browser and confirm the three-panel layout is rendered. Check that the specified shadcn/ui components (Card, Input, Textarea, Button, Badge, ScrollArea) are present in their respective panels. The UI will be static and non-interactive at this stage.
+
+# Subtasks:
+## 1. Install react-resizable-panels dependency [done]
+### Dependencies: None
+### Description: Install the react-resizable-panels package which is required for the three-panel resizable layout
+### Details:
+Run `pnpm add react-resizable-panels` to install the package. This is the same resizable panel system used in the reference implementation and provides smooth, draggable dividers between the three panels.
+
+## 2. Create main PromptEngineeringLayout component [done]
+### Dependencies: 4.1
+### Description: Port the main layout component from the reference implementation with ResizablePanelGroup for the three-panel structure
+### Details:
+Create `src/client/components/PromptEngineeringLayout.tsx` based on the reference. Use ResizablePanelGroup with three ResizablePanel components and ResizableHandle dividers. Set default sizes: left panel 20%, middle 35%, right 45%. Include the top header bar with title and MCP Ready status. Strip out animation code and mock data generation - just keep the layout structure.
+
+## 3. Build ResourcesPanel component (left panel) [done]
+### Dependencies: 4.2
+### Description: Create the left panel component showing agent runtime selector, native tools, and MCP servers
+### Details:
+Create `src/client/components/ResourcesPanel.tsx` based on reference. Include: 1) Agent Runtime dropdown selector (GitLab Duo Agent as default), 2) Native Tools section showing 4 tools with checkboxes/toggles and enabled count badge, 3) MCP Servers section showing 3 connected servers (GitLab MCP, Jira MCP, Confluence MCP) with connection status. Use Card, Badge, ScrollArea, and Checkbox components from shadcn/ui.
+
+## 4. Build AgentConfigPanel component (middle panel) [done]
+### Dependencies: 4.2
+### Description: Create the middle panel component with agent configuration forms including name, description, prompts, and run button
+### Details:
+Create `src/client/components/AgentConfigPanel.tsx` based on reference. Include sections: 1) Basic Information with Input for 'Agent Name' and Textarea for 'Description', 2) System Prompt section with large Textarea, 3) Instructions section with Textarea, 4) User Prompt section with Textarea for task input, 5) Run Agent button at bottom with play icon. Use Card, Input, Textarea, Label, and Button components from shadcn/ui. All fields should be static/display-only for MVP.
+
+## 5. Build OutputPanel component (right panel) [done]
+### Dependencies: 4.2
+### Description: Create the right panel component for displaying agent execution output with status indicator and terminal-style display
+### Details:
+Create `src/client/components/OutputPanel.tsx` based on reference. Include: 1) 'Ready to Execute' status badge at top, 2) ScrollArea for output content with terminal-style (monospace font, dark background), 3) Empty state showing 'Ready to Execute' message with instructions, 4) Agent Runner section for execution logs. Use Card, Badge, ScrollArea, and custom styling for terminal appearance. Add placeholder text for now - will be wired to SSE in later task.
+
+## 6. Integrate layout in app/page.tsx and test [done]
+### Dependencies: 4.3, 4.4, 4.5
+### Description: Wire up the PromptEngineeringLayout in the main Next.js page and verify all panels render correctly
+### Details:
+Update `app/page.tsx` to import and render the PromptEngineeringLayout component. Ensure proper height (h-screen) and remove any default Next.js boilerplate. Test with `pnpm dev:client` to verify: 1) Three panels display correctly, 2) Panels are resizable with draggable dividers, 3) All shadcn/ui components render properly, 4) Layout is responsive. Fix any TypeScript errors or missing imports.
+

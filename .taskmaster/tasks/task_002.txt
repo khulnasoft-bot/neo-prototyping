@@ -1,0 +1,11 @@
+# Task ID: 2
+# Title: Implement Backend HTTP Server Foundation
+# Status: done
+# Dependencies: None
+# Priority: high
+# Description: Create a minimal, lightweight Node.js/TypeScript web server using Express. This server will handle API requests for the Next.js frontend.
+# Details:
+Set up a basic Express server configured to run on a port specified by an environment variable (e.g., PORT=3001). Implement a basic CORS policy to allow requests from the frontend's development origin (e.g., http://localhost:3000). This initial setup will form the foundation for future API endpoints.
+
+# Test Strategy:
+Start the server using the development script (e.g., `pnpm dev`). Check the server logs for a startup message confirming it's running on the correct port and for any errors.
